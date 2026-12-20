@@ -189,7 +189,8 @@ pub fn decode(d: &Vec<u8>) -> PicImage {
         }
         i += 1;
     }
-    if w <= 0 || h <= 0 || w * h > pdf_picture::MAX_PIXELS {
+    // each side first: two 32-bit sides can overflow w * h
+    if w <= 0 || h <= 0 || w > pdf_picture::MAX_PIXELS || h > pdf_picture::MAX_PIXELS || w * h > pdf_picture::MAX_PIXELS {
         return pdf_picture::failed("tiff", "bad image size");
     }
     if comp == 2 || comp == 3 || comp == 4 {

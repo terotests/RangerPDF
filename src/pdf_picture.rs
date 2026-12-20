@@ -346,7 +346,7 @@ pub fn decode_png(d: &Vec<u8>) -> PicImage {
             break;
         }
         let name = format!("{}{}{}{}", d[t] as char, d[t + 1] as char, d[t + 2] as char, d[t + 3] as char);
-        if name == "IHDR" {
+        if name == "IHDR" && len >= 13 {
             w = be32(d, start);
             h = be32(d, start + 4);
             depth = d[start + 8] as i64;
@@ -375,7 +375,8 @@ pub fn decode_png(d: &Vec<u8>) -> PicImage {
         }
         p = start + len + 4;
     }
-    if w <= 0 || h <= 0 || w * h > MAX_PIXELS {
+    // each side first: two 32-bit sides can overflow w * h
+    if w <= 0 || h <= 0 || w > MAX_PIXELS || h > MAX_PIXELS || w * h > MAX_PIXELS {
         return failed("png", "bad image size");
     }
     let chans: i64 = if ctype == 0 {
