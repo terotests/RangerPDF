@@ -256,6 +256,11 @@ pub fn predict(src: Vec<u8>, p: &Obj) -> Vec<u8> {
     let colors = parm(p, "Colors", 1);
     let bpc = parm(p, "BitsPerComponent", 8);
     let cols = parm(p, "Columns", 1);
+    // values from the file: a negative or huge row length would wrap when
+    // made a usize (an allocation of 2^64 bytes) and overflow on the way
+    if colors < 1 || colors > 32 || !(bpc == 1 || bpc == 2 || bpc == 4 || bpc == 8 || bpc == 16) || cols < 1 || cols > 16777216 {
+        return src;
+    }
     let bpp_bits = colors * bpc;
     let mut bpp = (bpp_bits + 7) / 8;
     if bpp < 1 {

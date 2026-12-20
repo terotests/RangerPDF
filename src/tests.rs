@@ -112,6 +112,13 @@ fn filter_tests(c: &mut Check) {
     p.set("Columns", pdf_obj::int(2));
     let pr: Vec<u8> = vec![2, 1, 2, 2, 1, 1];
     c.eq("up", &hex(&pdf_filters::predict(pr, &p)), "01020203");
+    // Columns from the file: a negative one would make the row length wrap
+    // to 2^64 bytes; the data is left as it is
+    let mut bad = pdf_obj::dict();
+    bad.set("Predictor", pdf_obj::int(12));
+    bad.set("Columns", pdf_obj::int(-100));
+    let raw: Vec<u8> = vec![2, 1, 2];
+    c.eq("negative Columns", &hex(&pdf_filters::predict(raw, &bad)), "020102");
 }
 
 fn hash_tests(c: &mut Check) {
